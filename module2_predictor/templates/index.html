@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioAI - 心血管风险预测</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+        }
+        .result.success {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+        .result.danger {
+            background: #ffebee;
+            border: 2px solid #f44336;
+        }
+        .result h3 {
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        .result.success h3 {
+            color: #2e7d32;
+        }
+        .result.danger h3 {
+            color: #c62828;
+        }
+        .probability {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .result.success .probability {
+            color: #4caf50;
+        }
+        .result.danger .probability {
+            color: #f44336;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .form-section {
+            background: #fafafa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❤️ CardioAI</h1>
+        <p class="subtitle">心血管疾病风险预测系统</p>
+        
+        <div class="form-section">
+            <h3>基本信息</h3>
+            <div class="row">
+                <div class="form-group">
+                    <label>年龄 (天/岁)</label>
+                    <input type="number" id="age" placeholder="例如: 19000 (天) 或 52 (岁)" required>
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <select id="gender" required>
+                        <option value="">请选择</option>
+                        <option value="1">男</option>
+                        <option value="2">女</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>身高 (cm)</label>
+                    <input type="number" id="height" placeholder="例如: 175" required>
+                </div>
+                <div class="form-group">
+                    <label>体重 (kg)</label>
+                    <input type="number" id="weight" placeholder="例如: 70" required>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h3>健康指标</h3>
+            <div class="row">
+                <div class="form-group">
+                    <label>收缩压 (mmHg)</label>
+                    <input type="number" id="ap_hi" placeholder="例如: 120" required>
+                </div>
+                <div class="form-group">
+                    <label>舒张压 (mmHg)</label>
+                    <input type="number" id="ap_lo" placeholder="例如: 80" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>胆固醇水平</label>
+                    <select id="cholesterol" required>
+                        <option value="">请选择</option>
+                        <option value="1">正常</option>
+                        <option value="2">偏高</option>
+                        <option value="3">高</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>血糖水平</label>
+                    <select id="gluc" required>
+                        <option value="">请选择</option>
+                        <option value="1">正常</option>
+                        <option value="2">偏高</option>
+                        <option value="3">高</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h3>生活习惯</h3>
+            <div class="row">
+                <div class="form-group">
+                    <label>吸烟</label>
+                    <select id="smoke" required>
+                        <option value="">请选择</option>
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>饮酒</label>
+                    <select id="alco" required>
+                        <option value="">请选择</option>
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>运动</label>
+                    <select id="active" required>
+                        <option value="">请选择</option>
+                        <option value="0">否</option>
+                        <option value="1">是</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loader" id="loader"></div>
+        
+        <button id="predictBtn" onclick="predict()">开始预测</button>
+        
+        <div class="result" id="result">
+            <h3 id="resultTitle"></h3>
+            <div class="probability" id="probability"></div>
+            <p id="resultMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        async function predict() {
+            const btn = document.getElementById('predictBtn');
+            const loader = document.getElementById('loader');
+            const result = document.getElementById('result');
+            
+            btn.disabled = true;
+            btn.textContent = '预测中...';
+            loader.style.display = 'block';
+            result.style.display = 'none';
+            
+            const data = {
+                age: parseInt(document.getElementById('age').value),
+                gender: parseInt(document.getElementById('gender').value),
+                height: parseInt(document.getElementById('height').value),
+                weight: parseInt(document.getElementById('weight').value),
+                ap_hi: parseInt(document.getElementById('ap_hi').value),
+                ap_lo: parseInt(document.getElementById('ap_lo').value),
+                cholesterol: parseInt(document.getElementById('cholesterol').value),
+                gluc: parseInt(document.getElementById('gluc').value),
+                smoke: parseInt(document.getElementById('smoke').value),
+                alco: parseInt(document.getElementById('alco').value),
+                active: parseInt(document.getElementById('active').value)
+            };
+            
+            try {
+                const response = await fetch('/predict_cardio', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const resultData = await response.json();
+                
+                if (resultData.error) {
+                    alert('预测失败: ' + resultData.error);
+                    return;
+                }
+                
+                const resultTitle = document.getElementById('resultTitle');
+                const probability = document.getElementById('probability');
+                const resultMessage = document.getElementById('resultMessage');
+                
+                if (resultData.prediction === 1) {
+                    result.className = 'result danger';
+                    resultTitle.textContent = '⚠️ 心血管疾病风险较高';
+                    probability.textContent = `${(resultData.probability * 100).toFixed(1)}%`;
+                    resultMessage.textContent = '建议及时就医检查，调整生活方式。';
+                } else {
+                    result.className = 'result success';
+                    resultTitle.textContent = '✅ 心血管疾病风险较低';
+                    probability.textContent = `${(resultData.probability * 100).toFixed(1)}%`;
+                    resultMessage.textContent = '继续保持健康的生活方式！';
+                }
+                
+                result.style.display = 'block';
+                
+            } catch (error) {
+                alert('请求失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '开始预测';
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

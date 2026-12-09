@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceDoc - AI心血管健康语音顾问</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .quick-questions {
+            margin-bottom: 30px;
+        }
+        .quick-questions h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .quick-btn {
+            padding: 12px 15px;
+            background: #f0f0f0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: left;
+            transition: all 0.3s;
+        }
+        .quick-btn:hover {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            transform: translateY(-2px);
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #11998e;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #fafafa;
+            border-radius: 15px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .answer-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+        .audio-player {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+        .audio-info {
+            flex: 1;
+        }
+        .audio-info p {
+            color: #666;
+            font-size: 14px;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #11998e;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ VoiceDoc</h1>
+        <p class="subtitle">AI驱动的心血管健康语音顾问</p>
+        
+        <div class="quick-questions">
+            <h3>快捷提问</h3>
+            <div class="quick-buttons">
+                <button class="quick-btn" onclick="quickAsk('高血压日常饮食建议')">高血压日常饮食建议</button>
+                <button class="quick-btn" onclick="quickAsk('如何预防心血管疾病')">如何预防心血管疾病</button>
+                <button class="quick-btn" onclick="quickAsk('运动对心血管的好处')">运动对心血管的好处</button>
+                <button class="quick-btn" onclick="quickAsk('胆固醇过高怎么办')">胆固醇过高怎么办</button>
+                <button class="quick-btn" onclick="quickAsk('吸烟与心血管疾病的关系')">吸烟与心血管疾病的关系</button>
+                <button class="quick-btn" onclick="quickAsk('定期体检的重要性')">定期体检的重要性</button>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <textarea id="question" placeholder="请输入您的健康问题，例如：高血压患者应该注意什么？"></textarea>
+        </div>
+        
+        <div class="loader" id="loader"></div>
+        
+        <button id="askBtn" onclick="askQuestion()">提问</button>
+        
+        <div class="result" id="result">
+            <div class="answer-text" id="answerText"></div>
+            <div class="audio-player">
+                <button class="play-btn" id="playBtn" onclick="playAudio()">▶</button>
+                <div class="audio-info">
+                    <p>语音回答已生成，点击播放按钮听取</p>
+                </div>
+            </div>
+            <audio id="audioPlayer" style="display: none;"></audio>
+        </div>
+    </div>
+
+    <script>
+        let audioSrc = '';
+        
+        function quickAsk(text) {
+            document.getElementById('question').value = text;
+            askQuestion();
+        }
+        
+        async function askQuestion() {
+            const btn = document.getElementById('askBtn');
+            const loader = document.getElementById('loader');
+            const result = document.getElementById('result');
+            const question = document.getElementById('question').value.trim();
+            
+            if (!question) {
+                alert('请输入问题');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = '思考中...';
+            loader.style.display = 'block';
+            result.classList.remove('show');
+            
+            try {
+                const response = await fetch('/ask_question', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+                
+                const resultData = await response.json();
+                
+                if (resultData.error) {
+                    alert('回答失败: ' + resultData.error);
+                    return;
+                }
+                
+                document.getElementById('answerText').textContent = resultData.text_answer;
+                
+                audioSrc = 'data:audio/mp3;base64,' + resultData.audio_base64;
+                
+                result.classList.add('show');
+                
+            } catch (error) {
+                alert('请求失败: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '提问';
+                loader.style.display = 'none';
+            }
+        }
+        
+        function playAudio() {
+            const audio = document.getElementById('audioPlayer');
+            const playBtn = document.getElementById('playBtn');
+            
+            if (!audioSrc) return;
+            
+            audio.src = audioSrc;
+            
+            if (audio.paused) {
+                audio.play();
+                playBtn.textContent = '⏸';
+            } else {
+                audio.pause();
+                playBtn.textContent = '▶';
+            }
+            
+            audio.onended = function() {
+                playBtn.textContent = '▶';
+            };
+            
+            audio.onerror = function() {
+                alert('音频播放失败，请检查浏览器设置');
+                playBtn.textContent = '▶';
+            };
+        }
+    </script>
+</body>
+</html>
