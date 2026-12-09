@@ -11,3 +11,4 @@ python-dotenv
 langchain-openai
 dashscope
 requests
+edge-tts

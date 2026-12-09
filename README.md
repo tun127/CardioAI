@@ -39,7 +39,6 @@ CardioAI/
 
 ```bash
 pip install -r requirements.txt
-pip install edge-tts      # requirements.txt 中未包含，语音合成模块需要
 ```
 
 复制 `.env.example` 为 `.env` 并填入 `DASHSCOPE_API_KEY`，然后启动：
